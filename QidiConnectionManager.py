@@ -44,6 +44,7 @@ class QidiConnectionManager(QObject):
 
     def __init__(self, ip_addr, temp_gcode_file, log_enabled=False):
         super().__init__()
+        self._ip_str = ip_addr
         self._ip = QHostAddress(ip_addr)
         self._localTempGcode = temp_gcode_file
         self._port = 3000
@@ -53,7 +54,9 @@ class QidiConnectionManager(QObject):
         self._filename = None
         self._log_enabled = log_enabled
         self._connected = False
-        self._socket = QUdpSocket(self)
+        self._sock = socket(AF_INET, SOCK_DGRAM)
+        self._sock.bind(('0.0.0.0', 0))
+        self._sock.setblocking(False)
         self._last_reply = None
         self._isPrinting = False
         self._isIdle = False
@@ -75,28 +78,32 @@ class QidiConnectionManager(QObject):
                         'x_mm_per_step': '0.0',
                         'y_mm_per_step': '0.0',
                         'z_mm_per_step': '0.0'}
-        self.__log("d", "LocalPort: {}", self._socket.localPort())
+        self.__log("d", "LocalPort: {}", self._sock.getsockname()[1])
 
     def __log(self, log_type: str, message: str, *args, **kwargs):
         if self._log_enabled:
             Logger.log(log_type, message, *args, **kwargs)
 
     def __send(self, cmd):
-        new_command = cast(str, cmd).encode(self._file_encode, 'ignore') if type(cmd) is str else cast(bytes, cmd)  # type: bytes
-        self._socket.writeDatagram(new_command, self._ip, self._port)
+        new_command = cast(str, cmd).encode(self._file_encode, 'ignore') if type(cmd) is str else cast(bytes, cmd)
+        self._sock.sendto(new_command, (self._ip_str, self._port))
 
     def __recieve(self, timeout_ms=100):
         if timeout_ms > 0:
-            start = Timer() + timeout_ms / 1000.0
-            while Timer() < start and not self._socket.hasPendingDatagrams():
-                pass
+            self._sock.settimeout(timeout_ms / 1000.0)
+        else:
+            self._sock.settimeout(0.0)
         msg = ''
         res = QidiResult.TIMEOUT
-        while self._socket.hasPendingDatagrams():
-            datagram, host, port = self._socket.readDatagram(self._socket.pendingDatagramSize())
-            if datagram:
-                msg += datagram.decode(self._file_encode, 'ignore')
-                res = QidiResult.SUCCES
+        while True:
+            try:
+                datagram, _ = self._sock.recvfrom(4096)
+                if datagram:
+                    msg += datagram.decode(self._file_encode, 'ignore')
+                    res = QidiResult.SUCCES
+                    self._sock.settimeout(0.0)
+            except Exception:
+                break
 
         if 'Error:Wifi reboot' in msg or 'Error:IP is connected' in msg:
             res = QidiResult.DISCONNECTED

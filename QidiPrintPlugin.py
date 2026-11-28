@@ -151,8 +151,12 @@ class QidiPrintPlugin(QObject, OutputDevicePlugin):
             if key == active_machine.getMetaDataEntry("qidi_active_printer"):
                 if not self._printers[key].isConnected():
                     Logger.log("d", "Connecting [%s]..." % key)
-                    self._printers[key].connect()
+                    try:
+                        self._printers[key].connectionStateChanged.disconnect(self._onPrinterConnectionStateChanged)
+                    except Exception:
+                        pass
                     self._printers[key].connectionStateChanged.connect(self._onPrinterConnectionStateChanged)
+                    self._printers[key].connect()
             else:
                 Logger.log("d", "Closing connection [%s]..." % key)
                 self._printers[key].close()

@@ -82,7 +82,7 @@ class QidiPrintOutputDevice(PrinterOutputDevice):
         self._monitor_view_qml_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'qml', 'MonitorItem.qml')
         self._localTempGcode = Resources.getStoragePath(Resources.Resources, 'data.gcode')
 
-        self._qidi = QidiConnectionManager(self._address, self._localTempGcode, False)
+        self._qidi = QidiConnectionManager(self._address, self._localTempGcode, True)
         self._qidi.progressChanged.connect(self._update_progress)
         self._qidi.conectionStateChanged.connect(self._conectionStateChanged)
         self._qidi.updateDone.connect(self._update_status)
@@ -105,17 +105,20 @@ class QidiPrintOutputDevice(PrinterOutputDevice):
         if new_state == True:
             container_stack = CuraApplication.getInstance().getGlobalContainerStack()
             num_extruders = container_stack.getProperty("machine_extruder_count", "value")
-            # Ensure that a printer is created.
-            printer = PrinterOutputModel(output_controller=self._output_controller, number_of_extruders=num_extruders, firmware_version=self.firmwareVersion)
+            try:
+                printer = PrinterOutputModel(output_controller=self._output_controller, number_of_extruders=num_extruders, firmware_version=self.firmwareVersion)
+            except TypeError:
+                printer = PrinterOutputModel(output_controller=self._output_controller, number_of_extruders=num_extruders)
             printer.updateName(container_stack.getName())
             self._printers = [printer]
             self.setConnectionState(ConnectionState.Connected)
             self.printersChanged.emit()
+            self.printerStatusChanged.emit()
         else:
-            #self._printers = None
             self.setConnectionState(ConnectionState.Connecting)
-            if self.printers[0]:
+            if self.printers:
                 self.printers[0].updateState("offline")
+            self.printerStatusChanged.emit()
 
     def _update(self):
         if self._qidi._connected == False:
@@ -385,7 +388,11 @@ class QidiPrintOutputDevice(PrinterOutputDevice):
 
     @pyqtProperty(str, notify=printerStatusChanged)
     def status(self):
-        return str(self._connection_state).split('.')[1]
+        mapping = {0: "Closed", 1: "Connecting", 2: "Connected", 3: "Busy", 4: "Error"}
+        try:
+            return mapping.get(int(self._connection_state), str(self._connection_state).split('.')[-1])
+        except Exception:
+            return str(self._connection_state).split('.')[-1]
 
     @pyqtProperty(str, constant=True)
     def name(self):

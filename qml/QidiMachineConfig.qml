@@ -36,12 +36,9 @@ Cura.MachineAction
         if(base.selectedPrinter)
         {
             var printerKey = base.selectedPrinter.name
-            if(manager.getStoredKey() != printerKey)
-            {
-                manager.setKey(printerKey);
-                completed();
-            }
-             manager.changestage();
+            manager.setKey(printerKey);
+            completed();
+            manager.changestage();
         }
     }
 

@@ -119,8 +119,7 @@ class QidiMachineConfig(MachineAction):
                 global_container_stack.setMetaDataEntry("qidi_active_printer", key)
 
         if self._network_plugin:
-            # Ensure that the connection states are refreshed.
-            Application.getInstance().globalContainerStackChanged.emit()
+            self._network_plugin.onglobalContainerStackChanged()
 
     @pyqtSlot(result=str)
     def getStoredKey(self):

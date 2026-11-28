@@ -1,0 +1,98 @@
+{
+    "version": 2,
+    "name": "Qidi X-Max",
+    "inherits": "custom",
+    "metadata": {
+        "manufacturer": "Qidi",
+        "visible": true
+    },
+    "overrides": {
+        "material_diameter": {
+            "default_value": 1.75
+        },
+        "machine_width": {
+            "default_value": 300
+        },
+        "machine_depth": {
+            "default_value": 250
+        },
+        "machine_height": {
+            "default_value": 300
+        },
+        "machine_heated_bed": {
+            "default_value": true
+        },
+        "machine_max_feedrate_x": {
+            "default_value": 200
+        },
+        "machine_max_feedrate_y": {
+            "default_value": 200
+        },
+        "machine_max_feedrate_z": {
+            "default_value": 15
+        },
+        "machine_max_feedrate_e": {
+            "default_value": 50
+        },
+        "machine_max_acceleration_x": {
+            "default_value": 1200
+        },
+        "machine_max_acceleration_y": {
+            "default_value": 1000
+        },
+        "machine_max_acceleration_z": {
+            "default_value": 100
+        },
+        "machine_max_acceleration_e": {
+            "default_value": 5000
+        },
+        "machine_acceleration": {
+            "default_value": 1000
+        },
+        "machine_max_jerk_xy": {
+            "default_value": 10
+        },
+        "machine_max_jerk_z": {
+            "default_value": 0.4
+        },
+        "machine_max_jerk_e": {
+            "default_value": 5
+        },
+        "speed_print": {
+            "value": 50.0
+        },
+        "speed_travel": {
+            "value": 100
+        },
+        "speed_layer_0": {
+            "value": 20
+        },
+        "acceleration_print": {
+            "value": 500
+        },
+        "acceleration_travel": {
+            "value": 500
+        },
+        "jerk_print": {
+            "value": 8
+        },
+        "jerk_travel": {
+            "value": 8
+        },
+        "retraction_amount": {
+            "value": 1.5
+        },
+        "retraction_speed": {
+            "value": 35
+        },
+        "retraction_min_travel": {
+            "value": 1.5
+        },
+        "retraction_hop_enabled": {
+            "value": true
+        },
+        "retraction_hop": {
+            "value": 0.2
+        }
+    }
+}
